@@ -19,7 +19,9 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
 - **Realm:** `gno.land/r/g1m8s6pexseztjm9ncfdr56vrxjmfp824rl343mr/kumpulpot`
 - **gnoweb:** https://onyx.testnets.gno.land/r/g1m8s6pexseztjm9ncfdr56vrxjmfp824rl343mr/kumpulpot
 - **Network:** chain ID `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`
-- **Deploy tx:** _filled in at deploy time (see “Deploy it yourself” below — the realm is deployed with a single `addpkg` transaction)_
+- **Deploy tx (addpkg, height 1758751):** `YAXrf6FVcAlIF03yAjWyYRjly2qR0Ra8kxp9yvTjsRM=`
+- **Live exercise txs (Onyx, 10 Dec 2026):** CreatePot #1 `elle/Y1IM2ZNlyxe9sXp5pY2JXGMmEtUNc/aBe94v9Q=` · Pledge 2 GNOT `wiSYHEIiaYTmtfLIfBRSlqyVc2iq2ITm9mnT3NwxaE0=` · Pledge 1.5→1 GNOT capped (0.5 returned same tx) `unu5KIR8Bhdo3hmawIm20gsnARsryTrZrxdFRiLObKE=` · CreatePot #2 `0T2Ri2MGQBjUH2+ZKXePF8+lcYDSVMRPpXx3ZL2eIxE=` · Pledge pot 2 `MvFdUpB3fc3l//m0one2O/PjjTPUINzMrWAj/mTFtfE=` · Claim pot 1 (3 GNOT to beneficiary) `mSukQ5mdPX0+JA1Bsk189MCXZHwOPMEPAeNPbuPD/1w=` · Refund pot 2 `tmHO0VQFLeQ7AfoBBZjTLFa8ZoEQnRp4gq42xjIrFXo=`
+- **Live result:** pot 1 “Community garden tools” `status=claimed`, pot 2 “Village library corner” `status=refunded` (verified via `PotInfo` qeval + gnoweb pages, GPAS verdict: passed)
 
 The realm is its own frontend: the gnoweb **Content** tab renders the pot list, per-pot pages with live progress bars and pledger tables, a top-pledgers leaderboard and a help page. The **Actions** tab exposes every function below with a ready-to-run `gnokey` command.
 
@@ -40,7 +42,7 @@ Amounts are in **ugnot** (1 GNOT = 1,000,000 ugnot). Deadlines are unix seconds 
 
 ## Try it with gnokey
 
-Gas note: the chain prices gas at 1 ugnot / 1000 gas, and a `CreatePot` call uses ≈3.0M gas — so use `-gas-fee 10000ugnot -gas-wanted 5000000` for calls (fee must cover the gas *wanted*).
+Gas note: the chain prices gas at 1 ugnot / 1000 gas, and a `CreatePot` call uses ≈3.0M gas — so use `-gas-fee 20000ugnot -gas-wanted 10000000` for calls (fee must cover the gas *wanted*). Deploying (`addpkg`) is heavier: it used ≈42.6M gas on Onyx and the realm's 23,906 bytes need a storage deposit of 2,390,600 ugnot — hence `-gas-fee 60000ugnot -gas-wanted 50000000 -max-deposit 3000000ugnot` (verified live; a 2,000,000 ugnot max-deposit is refused by the package-approval service).
 
 ```bash
 # 1. Create a pot: 5 GNOT goal for a community garden
@@ -49,12 +51,12 @@ gnokey maketx call \
   -func CreatePot \
   -args "Community garden tools" -args "Shared tools for the RT garden" \
   -args <beneficiary g1 address> -args 5000000 -args <deadline unix> \
-  -gas-fee 10000ugnot -gas-wanted 5000000 \
+  -gas-fee 20000ugnot -gas-wanted 10000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
 
 # 2. Pledge 1 GNOT into pot 1
 gnokey maketx call -pkgpath ".../kumpulpot" -func Pledge -args 1 \
-  -send 1000000ugnot -gas-fee 10000ugnot -gas-wanted 5000000 \
+  -send 1000000ugnot -gas-fee 20000ugnot -gas-wanted 10000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
 
 # 3. After the deadline: beneficiary claims (goal met) or pledgers refund
@@ -94,7 +96,7 @@ Verified local run (gnodev, chain `dev`): pot 1 “Community garden tools” (3 
 gnokey maketx addpkg \
   -pkgpath "gno.land/r/<your g1 address>/kumpulpot" \
   -pkgdir ./kumpulpot \
-  -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 2000000ugnot \
+  -gas-fee 60000ugnot -gas-wanted 50000000 -max-deposit 3000000ugnot \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
 # 3. Wait a few seconds for the package to be enabled, then run the
 #    CreatePot / Pledge / Claim / Refund commands above against it.
