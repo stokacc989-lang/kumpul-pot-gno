@@ -87,6 +87,8 @@ func renderPot(p *Pot) string {
 		out += "✅ Claimed by the beneficiary. Thank you to everyone who pledged!\n\n"
 	case "refundable":
 		out += "The goal was missed, so pledges are refundable: each pledger calls `Refund(" + strconv.Itoa(p.id) + ")` to take their own money back.\n\n"
+	case "refunded":
+		out += "The goal was missed and every pledge has been refunded. This pot is settled.\n\n"
 	case "cancelled":
 		out += "This pot was cancelled by its creator before any pledge.\n\n"
 	}
@@ -127,7 +129,7 @@ type leaderEntry struct {
 
 func renderLeaderboard() string {
 	out := "# 🏆 Top pledgers\n\n"
-	out += "Ranked by total ugnot currently pledged across all pots (refunded pledges no longer count).\n\n"
+	out += "Ranked by total ugnot currently pledged across all pots (refunded pledges and claimed pots no longer count).\n\n"
 
 	entries := leaderboard()
 	if len(entries) == 0 {
@@ -143,9 +145,14 @@ func renderLeaderboard() string {
 }
 
 // leaderboard aggregates live pledges per address across all pots.
+// Claimed pots are excluded: their pledges were paid out to the
+// beneficiary and are no longer escrowed.
 func leaderboard() []leaderEntry {
 	var entries []leaderEntry
 	for _, p := range pots {
+		if p.claimed {
+			continue
+		}
 		for _, pl := range p.pledges {
 			if pl.refunded || pl.amount <= 0 {
 				continue

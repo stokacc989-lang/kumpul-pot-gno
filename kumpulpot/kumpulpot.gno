@@ -243,7 +243,7 @@ func PotCount() int {
 }
 
 // Status returns the lifecycle state of a pot:
-// open, goal-met, claimable, claimed, refundable or cancelled.
+// open, goal-met, claimable, claimed, refundable, refunded or cancelled.
 func Status(potID int) string {
 	return mustGetPot(potID).status()
 }
@@ -257,6 +257,9 @@ func (p *Pot) status() string {
 	case time.Now().Unix() >= p.deadline:
 		if p.raised >= p.goal {
 			return "claimable"
+		}
+		if p.raised == 0 && len(p.pledges) > 0 {
+			return "refunded"
 		}
 		return "refundable"
 	case p.raised >= p.goal:
