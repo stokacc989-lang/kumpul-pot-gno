@@ -25,7 +25,7 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
 
 The realm is its own frontend: the gnoweb **Content** tab renders the pot list, per-pot pages with live progress bars and pledger tables, a top-pledgers leaderboard and a help page. The **Actions** tab exposes every function below with a ready-to-run `gnokey` command.
 
-**Demo video:** _link added at submission (≤3 min walkthrough of the full local-devnet flow: create → pledge → cap → claim → refund → gnoweb pages)_
+**Demo video:** https://www.youtube.com/watch?v=zdXs3-Y6N7M (1:47 walkthrough: create → pledge → cap → claim → refund → gnoweb pages)
 
 ## Functions
 
